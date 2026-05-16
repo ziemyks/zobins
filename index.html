@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIA Zobiņš — AI Reģistratūras Asistents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mint: #c8ebe4;
+    --mint-deep: #7ec9bd;
+    --enamel: #f7f5f0;
+    --porcelain: #ffffff;
+    --gum: #e89aa3;
+    --gum-deep: #d96776;
+    --ink: #1a2e35;
+    --ink-soft: #3d5560;
+    --accent: #ffd166;
+    --shadow: rgba(26, 46, 53, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--enamel);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(200, 235, 228, 0.4) 0%, transparent 35%),
+      radial-gradient(circle at 85% 60%, rgba(232, 154, 163, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(255, 209, 102, 0.1) 0%, transparent 35%);
+  }
+
+  /* Floating tooth pattern background */
+  .tooth-pattern {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><path d='M30 8c-6 0-10 3-10 8 0 3 1 6 2 9 1 4 2 8 3 14 0 3 2 5 5 5s4-2 5-5c1-6 2-10 3-14 1-3 2-6 2-9 0-5-4-8-10-8z' fill='%231a2e35'/></svg>");
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 32px;
+    border-bottom: 2px dashed var(--mint-deep);
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 56px;
+    height: 56px;
+    background: var(--ink);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px var(--shadow);
+    position: relative;
+  }
+
+  .logo-mark svg { width: 32px; height: 32px; }
+
+  .logo-text h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .logo-text .subtitle {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--mint);
+    color: var(--ink);
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .badge::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #2ea870;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(46, 168, 112, 0.2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(46, 168, 112, 0.2); }
+    50% { box-shadow: 0 0 0 8px rgba(46, 168, 112, 0); }
+  }
+
+  /* HERO */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 60px;
+    align-items: center;
+    margin-bottom: 80px;
+  }
+
+  .hero-content .eyebrow {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--enamel);
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 24px;
+    border-radius: 4px;
+  }
+
+  .hero h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  .hero h2 em {
+    font-style: italic;
+    color: var(--gum-deep);
+    font-weight: 400;
+  }
+
+  .hero h2 .underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero h2 .underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 10px;
+    background: var(--mint-deep);
+    opacity: 0.5;
+    z-index: -1;
+    border-radius: 4px;
+  }
+
+  .hero-lead {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 540px;
+    margin-bottom: 32px;
+  }
+
+  .pitch-card {
+    background: var(--porcelain);
+    border-radius: 20px;
+    padding: 28px;
+    border-left: 6px solid var(--gum);
+    box-shadow: 0 10px 40px var(--shadow);
+  }
+
+  .pitch-card .label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gum-deep);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .pitch-card p {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* Hero illustration */
+  .hero-illustration {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 420px;
+    margin-left: auto;
+  }
+
+  .hero-illustration svg { width: 100%; height: 100%; }
+
+  /* SECTION HEADERS */
+  .section {
+    margin-bottom: 72px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(26, 46, 53, 0.1);
+  }
+
+  .section-number {
+    font-family: 'Fraunces', serif;
+    font-size: 2.6rem;
+    font-weight: 300;
+    color: var(--mint-deep);
+    line-height: 1;
+    font-style: italic;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    flex: 1;
+  }
+
+  .section-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--gum-deep);
+  }
+
+  /* THREE COL GRID */
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .info-card {
+    background: var(--porcelain);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 6px 24px var(--shadow);
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .info-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+
+  .info-card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .info-card p {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .info-card .card-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--mint);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  /* STAKEHOLDERS */
+  .stakeholders {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .stakeholder-card {
+    background: var(--porcelain);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .stakeholder-card.primary { border-color: var(--gum-deep); background: linear-gradient(180deg, #fff 0%, #fef0f2 100%); }
+  .stakeholder-card.support { border-color: var(--mint-deep); background: linear-gradient(180deg, #fff 0%, #ecf7f4 100%); }
+  .stakeholder-card.enabler { border-color: var(--accent); background: linear-gradient(180deg, #fff 0%, #fffaeb 100%); }
+  .stakeholder-card.judge { border-color: var(--ink); background: linear-gradient(180deg, #fff 0%, #f0f3f5 100%); }
+
+  .stakeholder-card .role {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--ink-soft);
+  }
+
+  .stakeholder-card .who {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* KPI METRICS */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .kpi {
+    background: var(--ink);
+    color: var(--enamel);
+    border-radius: 18px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(200, 235, 228, 0.1);
+  }
+
+  .kpi .value {
+    font-family: 'Fraunces', serif;
+    font-size: 2.6rem;
+    font-weight: 600;
+    color: var(--mint);
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -0.03em;
+  }
+
+  .kpi .label {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--mint-deep), var(--gum));
+    background-image: repeating-linear-gradient(180deg, var(--mint-deep) 0 6px, transparent 6px 12px);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding: 14px 0 14px 24px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    top: 22px;
+    width: 18px;
+    height: 18px;
+    background: var(--porcelain);
+    border: 3px solid var(--gum-deep);
+    border-radius: 50%;
+  }
+
+  .timeline-item .when {
+    font-family: 'Fraunces', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gum-deep);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .timeline-item .what {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  /* RISK SECTION */
+  .risks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .risk-card {
+    background: var(--porcelain);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 6px 24px var(--shadow);
+    position: relative;
+  }
+
+  .risk-card .alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff0f0;
+    color: #b8424a;
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .risk-card .alert::before {
+    content: '⚠';
+    font-size: 0.9rem;
+  }
+
+  .risk-card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .risk-card .mitigation {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(26, 46, 53, 0.15);
+  }
+
+  .risk-card .mitigation .tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mint-deep);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .risk-card p { font-size: 0.93rem; color: var(--ink-soft); }
+
+  /* TRAINING ROWS */
+  .training-list {
+    background: var(--porcelain);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px var(--shadow);
+  }
+
+  .training-row {
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    align-items: center;
+    padding: 22px 28px;
+    gap: 24px;
+    border-bottom: 1px solid rgba(26, 46, 53, 0.08);
+  }
+
+  .training-row:last-child { border-bottom: none; }
+
+  .training-row .audience {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .training-row .detail {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .training-row .duration {
+    background: var(--mint);
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* PATIENT TRUST */
+  .trust-section {
+    background: linear-gradient(135deg, var(--ink) 0%, #2a4651 100%);
+    border-radius: 24px;
+    padding: 48px;
+    color: var(--enamel);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .trust-section::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(200, 235, 228, 0.15) 0%, transparent 70%);
+  }
+
+  .trust-section h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .trust-section .lead {
+    color: rgba(247, 245, 240, 0.7);
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+
+  .trust-item h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--mint);
+  }
+
+  .trust-item p {
+    font-size: 0.9rem;
+    color: rgba(247, 245, 240, 0.8);
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 2px dashed var(--mint-deep);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  footer .credit {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  footer .tagline {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--gum-deep);
+    font-size: 0.95rem;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; }
+    .hero-illustration { max-width: 320px; margin: 0 auto; }
+    .three-col { grid-template-columns: 1fr; }
+    .stakeholders { grid-template-columns: repeat(2, 1fr); }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .risks { grid-template-columns: 1fr; }
+    .trust-grid { grid-template-columns: 1fr; }
+    .training-row { grid-template-columns: 1fr; gap: 8px; }
+    .training-row .duration { justify-self: start; }
+  }
+
+  @media (max-width: 500px) {
+    .container { padding: 24px 18px 60px; }
+    .stakeholders { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr; }
+    .section-title { font-size: 1.4rem; }
+    .section-number { font-size: 2rem; }
+    .trust-section { padding: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="tooth-pattern"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <!-- Tooth icon -->
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 4c-3.5 0-6 1.8-6 4.5 0 1.8.6 3.5 1.2 5.2.5 2 1 4.5 1.2 7.8.2 2 1.2 3.5 2.8 3.5s2.6-1.5 2.8-3.5c.2-3.3.7-5.8 1.2-7.8.6-1.7 1.2-3.4 1.2-5.2C22 5.8 19.5 4 16 4z" fill="#c8ebe4" stroke="#c8ebe4" stroke-width="1.5"/>
+          <circle cx="13" cy="9" r="1" fill="#ffffff" opacity="0.8"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>SIA Zobiņš</h1>
+        <div class="subtitle">AI Reģistratūras Asistents</div>
+      </div>
+    </div>
+    <div class="badge">Ieviešanas plāns · 2026</div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="eyebrow">Mākslīgais intelekts zobārstniecībā</span>
+      <h2>
+        Balss un čata asistents,<br>
+        kas <em>nekad neguļ</em> un<br>
+        runā <span class="underline">trīs valodās</span>.
+      </h2>
+      <p class="hero-lead">
+        Mūsu AI reģistratūras asistents atbild uz pacientu zvaniem, rezervē un pārceļ vizītes, sūta atgādinājumus un triāžē neatliekamus gadījumus — latviski, krieviski un angliski, 24/7.
+      </p>
+      <div class="pitch-card">
+        <div class="label">Mūsu solījums</div>
+        <p>"Saīsināt gaidīšanas laiku, samazināt neierašanos un atbrīvot reģistratūras darbiniekus pacientiem, kuri jau ir klīnikā."</p>
+      </div>
+    </div>
+
+    <div class="hero-illustration">
+      <!-- Friendly tooth character with headset -->
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="toothGrad" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e8f5f2"/>
+          </radialGradient>
+          <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c8ebe4"/>
+            <stop offset="100%" stop-color="#7ec9bd"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Background circle -->
+        <circle cx="200" cy="200" r="170" fill="url(#bgGrad)" opacity="0.25"/>
+        <circle cx="200" cy="200" r="140" fill="url(#bgGrad)" opacity="0.4"/>
+
+        <!-- Sparkle decorations -->
+        <g fill="#ffd166">
+          <path d="M 80 100 l 4 -12 l 4 12 l 12 4 l -12 4 l -4 12 l -4 -12 l -12 -4 z"/>
+          <path d="M 320 120 l 3 -9 l 3 9 l 9 3 l -9 3 l -3 9 l -3 -9 l -9 -3 z"/>
+          <path d="M 340 280 l 4 -12 l 4 12 l 12 4 l -12 4 l -4 12 l -4 -12 l -12 -4 z"/>
+          <path d="M 70 290 l 3 -9 l 3 9 l 9 3 l -9 3 l -3 9 l -3 -9 l -9 -3 z"/>
+        </g>
+
+        <!-- Headset band (back) -->
+        <path d="M 110 180 Q 200 100 290 180" fill="none" stroke="#1a2e35" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 110 180 Q 200 100 290 180" fill="none" stroke="#3d5560" stroke-width="6" stroke-linecap="round"/>
+
+        <!-- Tooth body -->
+        <path d="M 200 120
+                 C 160 120, 140 145, 140 175
+                 C 140 195, 148 220, 154 248
+                 C 158 272, 162 295, 174 308
+                 C 182 316, 190 318, 200 318
+                 C 210 318, 218 316, 226 308
+                 C 238 295, 242 272, 246 248
+                 C 252 220, 260 195, 260 175
+                 C 260 145, 240 120, 200 120 Z"
+              fill="url(#toothGrad)" stroke="#1a2e35" stroke-width="3"/>
+
+        <!-- Tooth shine -->
+        <ellipse cx="175" cy="160" rx="12" ry="20" fill="#ffffff" opacity="0.9"/>
+        <ellipse cx="170" cy="155" rx="5" ry="8" fill="#ffffff"/>
+
+        <!-- Eyes -->
+        <ellipse cx="180" cy="210" rx="8" ry="11" fill="#1a2e35"/>
+        <ellipse cx="220" cy="210" rx="8" ry="11" fill="#1a2e35"/>
+        <circle cx="182" cy="207" r="3" fill="#ffffff"/>
+        <circle cx="222" cy="207" r="3" fill="#ffffff"/>
+
+        <!-- Smile -->
+        <path d="M 178 245 Q 200 262 222 245" fill="none" stroke="#1a2e35" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Blush -->
+        <circle cx="165" cy="240" r="9" fill="#e89aa3" opacity="0.5"/>
+        <circle cx="235" cy="240" r="9" fill="#e89aa3" opacity="0.5"/>
+
+        <!-- Headset earpieces -->
+        <rect x="100" y="170" width="22" height="32" rx="8" fill="#1a2e35"/>
+        <rect x="278" y="170" width="22" height="32" rx="8" fill="#1a2e35"/>
+        <rect x="103" y="174" width="16" height="24" rx="5" fill="#d96776"/>
+        <rect x="281" y="174" width="16" height="24" rx="5" fill="#d96776"/>
+
+        <!-- Microphone -->
+        <path d="M 122 195 Q 130 220 145 230" fill="none" stroke="#1a2e35" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="148" cy="232" rx="8" ry="5" fill="#1a2e35" transform="rotate(-15 148 232)"/>
+
+        <!-- Sound waves -->
+        <g stroke="#d96776" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7">
+          <path d="M 90 195 Q 80 205 90 215"/>
+          <path d="M 78 188 Q 62 205 78 222"/>
+        </g>
+
+        <!-- Language tags -->
+        <g font-family="Inter, sans-serif" font-size="11" font-weight="700">
+          <rect x="105" y="335" width="32" height="22" rx="11" fill="#1a2e35"/>
+          <text x="121" y="350" text-anchor="middle" fill="#c8ebe4">LV</text>
+
+          <rect x="184" y="335" width="32" height="22" rx="11" fill="#d96776"/>
+          <text x="200" y="350" text-anchor="middle" fill="#ffffff">RU</text>
+
+          <rect x="263" y="335" width="32" height="22" rx="11" fill="#ffd166"/>
+          <text x="279" y="350" text-anchor="middle" fill="#1a2e35">EN</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- WHAT IT DOES -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <h2 class="section-title">Ko rīks dara un kuru problēmu risina</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="three-col">
+      <div class="info-card">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13 1.05.37 2.08.72 3.06a2 2 0 01-.45 2.11L8.09 10.91a16 16 0 006 6l2.02-2.29a2 2 0 012.11-.45c.98.35 2.01.59 3.06.72A2 2 0 0122 16.92z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Atbild uz zvaniem</h3>
+        <p>Balss un čata asistents pieņem pacientu zvanus latviski, krieviski un angliski — pat tad, kad reģistratūra ir aizņemta vai ārpus darba laika.</p>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Rezervē un pārceļ vizītes</h3>
+        <p>Pilnībā autonomi apstrādā rutīnas rezervācijas, izsūta atgādinājumus un samazina pacientu neierašanos.</p>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Triāžē neatliekamus gadījumus</h3>
+        <p>Atpazīst akūtas sāpes, traumas un pēcoperācijas komplikācijas — nekavējoties novirza pie dežūrējošā zobārsta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAKEHOLDERS -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <h2 class="section-title">Kas lietos rīku — ieinteresētās puses</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="stakeholders">
+      <div class="stakeholder-card primary">
+        <div class="role">Galvenie lietotāji</div>
+        <div class="who">Reģistratūras komandas un klīniku vadītāji</div>
+      </div>
+      <div class="stakeholder-card support">
+        <div class="role">Atbalstītāji</div>
+        <div class="who">Zobārsti un dežūrārsti</div>
+      </div>
+      <div class="stakeholder-card enabler">
+        <div class="role">Iespējotāji</div>
+        <div class="who">IT komanda un datu aizsardzības speciālists</div>
+      </div>
+      <div class="stakeholder-card judge">
+        <div class="role">Gala tiesnesis</div>
+        <div class="who">Pacienti — patiesie lietotāji</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUCCESS METRICS -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <h2 class="section-title">Veiksmes mērījumi pēc 3 mēnešiem</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="value">≥70%</div>
+        <div class="label">Zvani apstrādāti autonomi, bez cilvēka pārsūtīšanas</div>
+      </div>
+      <div class="kpi">
+        <div class="value">&lt;10s</div>
+        <div class="label">Vidējais atbildes laiks, ieskaitot ārpus darba stundām</div>
+      </div>
+      <div class="kpi">
+        <div class="value">−20%</div>
+        <div class="label">Mazāk neierašanos uz vizītēm</div>
+      </div>
+      <div class="kpi">
+        <div class="value">4.5/5</div>
+        <div class="label">Pacientu apmierinātība ar rezervācijas pieredzi</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE LAUNCH TIMELINE -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <h2 class="section-title">Kas jāizdara pirms palaišanas</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="when">SOLIS 1 · Integrācija</div>
+        <div class="what">Savienot ar klīnikas pārvaldības sistēmu (kalendārs, pacientu kartes, norēķini) un testēt ar reāliem grafikiem.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="when">SOLIS 2 · GDPR un atbilstība</div>
+        <div class="what">Datu aizsardzības pārskats, parakstīts DPA ar AI piegādātāju, saskaņota balss ierakstu piekrišanas plūsma.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="when">SOLIS 3 · Apmācība un valodas</div>
+        <div class="what">Apmācīt modeli ar zobārstniecības terminoloģiju latviešu, krievu un angļu valodā.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="when">SOLIS 4 · Pilotprojekts</div>
+        <div class="what">4 nedēļu pilots vienā klīnikā pirms tīkla mēroga palaišanas.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="when">APSTIPRINĀTĀJI</div>
+        <div class="what">Valdes priekšsēdētājs · Galvenais zobārsts · Operāciju vadītājs · IT un DPO</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINING -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <h2 class="section-title">Lietotāju apmācība</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><path d="M22 10v6M2 10l10-5 10 5-10 5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="training-list">
+      <div class="training-row">
+        <div class="audience">Reģistratūra</div>
+        <div class="detail">Praktiska sesija pirms pilota + viena lapa ar atgādnēm rokā nodošanai un izņēmuma gadījumiem.</div>
+        <div class="duration">2 stundas</div>
+      </div>
+      <div class="training-row">
+        <div class="audience">Zobārsti / dežūrārsti</div>
+        <div class="detail">Īsa instruktāža par to, kā nonāk triāžas pāreja un ko satur zvana kopsavilkums.</div>
+        <div class="duration">30 minūtes</div>
+      </div>
+      <div class="training-row">
+        <div class="audience">Vadītāji</div>
+        <div class="detail">Paneļa apskats — zvanu skaits, pārsūtīšanas īpatsvars, neierašanos rādītāji, atzīmētie gadījumi.</div>
+        <div class="duration">45 minūtes</div>
+      </div>
+      <div class="training-row">
+        <div class="audience">Ikmēneša atkārtojums</div>
+        <div class="detail">Īsa atjauninājumu sesija komandas sapulcēs + ierakstīta versija jaunajiem darbiniekiem.</div>
+        <div class="duration">15 minūtes</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNICATION -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">06</div>
+      <h2 class="section-title">Kā paziņosim par palaišanu</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><path d="M3 11l18-8-8 18-2-8-8-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="three-col">
+      <div class="info-card">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M2 7l10 6 10-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Iekšēji</h3>
+        <p>Valdes priekšsēdētāja e-pasts un kopsapulces video 2 nedēļas pirms palaišanas — kāpēc, kas mainās, kas ne.</p>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 8h2a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2h2M12 2v14M8 6l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Reģistratūrai</h3>
+        <p>Atsevišķa sesija ar operāciju vadītāju — skaidri pasakām: tas ir atbalsts, ne aizvietošana.</p>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Pacientiem</h3>
+        <p>SMS, mājaslapas baneris un gaidīšanas ziņojums: "Jūs varat dzirdēt mūsu AI asistentu Zobiņš — cilvēks ir viens vārds prom."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">07</div>
+      <h2 class="section-title">Galvenie riski pirmajās 30 dienās</h2>
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="risks">
+      <div class="risk-card">
+        <div class="alert">Augsts risks</div>
+        <h3>Reģistratūras darbinieku bailes par aizvietošanu</h3>
+        <p>Klusa pretestība, apkārtceļi, negatīvas piezīmes pacientiem var nopietni traucēt ieviešanu.</p>
+        <div class="mitigation">
+          <div class="tag">Mazināšana</div>
+          <p>Pozicionēt AI kā darba slodzes atvieglinājumu, nevis štatu samazinājumu — rakstiska apņemšanās bez atlaišanām, kas saistītas ar ieviešanu.</p>
+        </div>
+      </div>
+
+      <div class="risk-card">
+        <div class="alert">Klīnisks risks</div>
+        <h3>Augsta profila kļūdaina triāža</h3>
+        <p>Neatliekams gadījums netiek eskalēts — agrīna uzticības iedragāšana, kuru grūti atjaunot.</p>
+        <div class="mitigation">
+          <div class="tag">Mazināšana</div>
+          <p>Cilvēks ciklā pirmās 30 dienas par visiem triāžas lēmumiem; galvenā zobārsta ikdienas pārskats par atzīmētajiem zvaniem.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATIENT TRUST -->
+  <section class="section">
+    <div class="trust-section">
+      <h3>Pacienta uzticība — pamats visam</h3>
+      <p class="lead">"Vai es runāju ar robotu par savām zobu sāpēm?" — uz šo jautājumu mums ir skaidra atbilde.</p>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <h4>Caurspīdīgums</h4>
+          <p>Atklāti pasakām, ka tas ir AI. Pāreja pie cilvēka — viena vārda attālumā.</p>
+        </div>
+        <div class="trust-item">
+          <h4>Datu aizsardzība</h4>
+          <p>Īsa pacientu BUJ: kas tiek ierakstīts, cik ilgi glabāts, kā atteikties.</p>
+        </div>
+        <div class="trust-item">
+          <h4>Drošības tīkls</h4>
+          <p>Skaidrs neatliekamās palīdzības scenārijs — stipras sāpes, asiņošana, trauma vienmēr nokļūst pie cilvēka sekundēs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="credit">
+      © 2026 SIA Zobiņš · Ieviešanas plāns · Latvija
+    </div>
+    <div class="tagline">"Jūsu zobi pelnījuši asistentu, kas neguļ."</div>
+  </footer>
+
+</div>
+</body>
+</html>
